@@ -1,4 +1,4 @@
-From 2f9c5a9480cce4f82046cf01509cd3e62c998ba7 Mon Sep 17 00:00:00 2001
+From 5242e831d15d729c206fc7432fbc7c760d8de944 Mon Sep 17 00:00:00 2001
 From: Mario Sanchez Prada <mario@endlessm.com>
 Date: Tue, 25 Oct 2016 16:57:00 +0000
 Subject: [PATCH] ffmpeg: Don't lie about AAC and H264 decoders when not
@@ -30,7 +30,7 @@ https://phabricator.endlessm.com/T30300
  1 file changed, 66 insertions(+), 8 deletions(-)
 
 diff --git a/media/base/mime_util_internal.cc b/media/base/mime_util_internal.cc
-index c10326492cb27..b5705370ab2b8 100644
+index 402f2e6a799b0..f50cc52b33688 100644
 --- a/media/base/mime_util_internal.cc
 +++ b/media/base/mime_util_internal.cc
 @@ -30,6 +30,8 @@
@@ -42,7 +42,7 @@ index c10326492cb27..b5705370ab2b8 100644
  namespace media::internal {
  
  // A map from codec string to MimeUtil::Codec.
-@@ -291,6 +293,41 @@ void MimeUtil::InitializeMimeTypeMaps() {
+@@ -287,6 +289,41 @@ void MimeUtil::InitializeMimeTypeMaps() {
    AddSupportedMediaFormats();
  }
  
@@ -84,7 +84,7 @@ index c10326492cb27..b5705370ab2b8 100644
  // Each call to AddContainerWithCodecs() contains a media type
  // (https://en.wikipedia.org/wiki/Media_type) and corresponding media codec(s)
  // supported by these types/containers.
-@@ -327,12 +364,23 @@ void MimeUtil::AddSupportedMediaFormats() {
+@@ -326,12 +363,23 @@ void MimeUtil::AddSupportedMediaFormats() {
    mkv_video_codecs.emplace(VP9);
  
  #if BUILDFLAG(USE_PROPRIETARY_CODECS)
@@ -110,7 +110,7 @@ index c10326492cb27..b5705370ab2b8 100644
  
  #if BUILDFLAG(ENABLE_PLATFORM_AC3_EAC3_AUDIO)
    mp4_audio_codecs.emplace(AC3);
-@@ -351,8 +399,11 @@ void MimeUtil::AddSupportedMediaFormats() {
+@@ -350,8 +398,11 @@ void MimeUtil::AddSupportedMediaFormats() {
    mkv_audio_codecs.emplace(MPEG_H_AUDIO);
  #endif  // BUILDFLAG(ENABLE_PLATFORM_MPEG_H_AUDIO)
  
@@ -124,7 +124,7 @@ index c10326492cb27..b5705370ab2b8 100644
  #if BUILDFLAG(ENABLE_PLATFORM_HEVC)
    mp4_video_codecs.emplace(HEVC);
    mkv_video_codecs.emplace(HEVC);
-@@ -405,8 +456,6 @@ void MimeUtil::AddSupportedMediaFormats() {
+@@ -408,8 +459,6 @@ void MimeUtil::AddSupportedMediaFormats() {
    AddContainerWithCodecs("audio/mp3", implicit_codec);
    AddContainerWithCodecs("audio/x-mp3", implicit_codec);
    AddContainerWithCodecs("audio/mp4", mp4_audio_codecs);
@@ -133,7 +133,7 @@ index c10326492cb27..b5705370ab2b8 100644
  
    AddContainerWithCodecs("audio/matroska", mkv_audio_codecs);
    AddContainerWithCodecs("video/matroska", mkv_codecs);
-@@ -414,11 +463,20 @@ void MimeUtil::AddSupportedMediaFormats() {
+@@ -417,11 +466,20 @@ void MimeUtil::AddSupportedMediaFormats() {
    AddContainerWithCodecs("video/x-matroska", mkv_codecs);
  
  #if BUILDFLAG(USE_PROPRIETARY_CODECS)

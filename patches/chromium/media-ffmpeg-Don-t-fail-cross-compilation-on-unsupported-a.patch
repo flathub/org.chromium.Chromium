@@ -1,31 +1,33 @@
-From fbba7a78419522a502c6b8882dec3533ee3de3ec Mon Sep 17 00:00:00 2001
+From eb107bd4a61e975c1b244834e42f5b095cec2809 Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <git@refi64.dev>
 Date: Thu, 16 May 2024 17:02:06 -0500
 Subject: [PATCH] media/ffmpeg: Don't fail cross-compilation on unsupported
  architectures
 
 ---
- media/ffmpeg/scripts/build_ffmpeg.py | 8 ++++----
- 1 file changed, 4 insertions(+), 4 deletions(-)
+ media/ffmpeg/scripts/build_ffmpeg.py | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
 
 diff --git a/media/ffmpeg/scripts/build_ffmpeg.py b/media/ffmpeg/scripts/build_ffmpeg.py
-index 8e2bbcd76d415..14d6792d9dfc5 100755
+index ae9bfc5078440..3fd38864e3a9e 100755
 --- a/media/ffmpeg/scripts/build_ffmpeg.py
 +++ b/media/ffmpeg/scripts/build_ffmpeg.py
-@@ -620,10 +620,10 @@ def main(argv):
+@@ -738,11 +738,11 @@ def main(argv):
      host_arch = ROBO_CONFIGURATION.host_architecture()
      parallel_jobs = 8
  
--    if target_os.split('-', 1)[0] != host_os and (host_os != 'linux'
--                                                  or host_arch != 'x64'):
+-    if target_os.split('-', 1)[0] != host_os and (
+-        host_os != 'linux' or host_arch != 'x64'
+-    ):
 -        print('Cross compilation can only be done from a linux x64 host.')
 -        return 1
-+    # if target_os.split('-', 1)[0] != host_os and (host_os != 'linux'
-+    #                                               or host_arch != 'x64'):
++    # if target_os.split('-', 1)[0] != host_os and (
++    #     host_os != 'linux' or host_arch != 'x64'
++    # ):
 +    #     print('Cross compilation can only be done from a linux x64 host.')
 +    #     return 1
  
-     for os in ARCH_MAP.keys():
+     for os in ARCH_MAP.keys():  # noqa: F402
          if os != target_os and target_os != 'all':
 -- 
 2.54.0

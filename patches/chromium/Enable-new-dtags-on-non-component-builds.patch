@@ -1,4 +1,4 @@
-From ccb2885ce0fae16ff4091c95448c7462c3d1572a Mon Sep 17 00:00:00 2001
+From d0827e9a7280375cd857e5f330a933e42d388521 Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <rymg19@gmail.com>
 Date: Thu, 19 Nov 2020 16:20:05 -0600
 Subject: [PATCH] Enable new-dtags on non-component builds

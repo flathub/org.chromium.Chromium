@@ -1,4 +1,4 @@
-From 59f9b26497d26e6db223a5cf5780df4c2cdf5277 Mon Sep 17 00:00:00 2001
+From 7a4740b28d93972f455d212b801357ae08e4be59 Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <rymg19@gmail.com>
 Date: Tue, 17 Mar 2020 13:18:27 -0500
 Subject: [PATCH] flatpak: Add initial sandbox support
@@ -30,10 +30,10 @@ Subject: [PATCH] flatpak: Add initial sandbox support
  create mode 100644 sandbox/linux/services/flatpak_sandbox.h
 
 diff --git a/.gitignore b/.gitignore
-index 63b0d36754709..d6f51feb7ff9a 100644
+index 5b3019f681b91..3bddf1d1bb628 100644
 --- a/.gitignore
 +++ b/.gitignore
-@@ -79,6 +79,7 @@ vs-chromium-project.txt
+@@ -81,6 +81,7 @@ vs-chromium-project.txt
  /.android_emulator_cipd_cache/
  /.clangd/
  /.clangd-index/
@@ -42,7 +42,7 @@ index 63b0d36754709..d6f51feb7ff9a 100644
  /.externalToolBuilders/
  /.settings/
 diff --git a/base/threading/thread_restrictions.h b/base/threading/thread_restrictions.h
-index db88f6ab7629f..cc2636006f154 100644
+index b825a5801daca..8401755d47140 100644
 --- a/base/threading/thread_restrictions.h
 +++ b/base/threading/thread_restrictions.h
 @@ -425,6 +425,9 @@ class ScopedAllowThreadJoinForWebRtcTransport;
@@ -55,7 +55,7 @@ index db88f6ab7629f..cc2636006f154 100644
  namespace service_manager {
  class ServiceProcessLauncher;
  }
-@@ -662,6 +665,7 @@ class BASE_EXPORT ScopedAllowBlocking {
+@@ -666,6 +669,7 @@ class BASE_EXPORT ScopedAllowBlocking {
    friend class remoting::
        ScopedBypassIOThreadRestrictions;  // http://crbug.com/1144161
    friend class remoting::ScopedAllowBlockingForCrashReporting;
@@ -63,7 +63,7 @@ index db88f6ab7629f..cc2636006f154 100644
    friend class ui::DrmDisplayHostManager;
    friend class ui::ScopedAllowBlockingForGbmSurface;
    friend class ui::SelectFileDialogLinux;
-@@ -809,6 +813,7 @@ class BASE_EXPORT ScopedAllowBaseSyncPrimitives {
+@@ -813,6 +817,7 @@ class BASE_EXPORT ScopedAllowBaseSyncPrimitives {
    friend class rlz_lib::FinancialPing;
    friend class shell_integration_linux::
        LaunchXdgUtilityScopedAllowBaseSyncPrimitives;
@@ -125,7 +125,7 @@ index 1174a704b8126..e7fd738b705fb 100644
                       status & sandbox::policy::SandboxLinux::kNetNS;
    // A second-layer sandbox is also required to be adequately sandboxed.
 diff --git a/content/browser/child_process_host_impl.cc b/content/browser/child_process_host_impl.cc
-index f4695108f4ddc..caae68d6da008 100644
+index b88914c13590e..ef8c71b346a47 100644
 --- a/content/browser/child_process_host_impl.cc
 +++ b/content/browser/child_process_host_impl.cc
 @@ -38,6 +38,7 @@
@@ -136,7 +136,7 @@ index f4695108f4ddc..caae68d6da008 100644
  #elif BUILDFLAG(IS_MAC)
  #include "base/apple/foundation_util.h"
  #include "base/strings/strcat.h"
-@@ -75,7 +76,9 @@ base::FilePath ChildProcessHost::GetChildPath(int flags) {
+@@ -77,7 +78,9 @@ base::FilePath ChildProcessHost::GetChildPath(int flags,
  #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
    // Use /proc/self/exe rather than our known binary path so updates
    // can't swap out the binary from underneath us.
@@ -148,18 +148,18 @@ index f4695108f4ddc..caae68d6da008 100644
    }
  #endif
 diff --git a/content/browser/zygote_host/zygote_host_impl_linux.cc b/content/browser/zygote_host/zygote_host_impl_linux.cc
-index b5ac7b3681af3..15069493dd5f3 100644
+index 71d5b8d5f2930..36032cf1fe9ee 100644
 --- a/content/browser/zygote_host/zygote_host_impl_linux.cc
 +++ b/content/browser/zygote_host/zygote_host_impl_linux.cc
-@@ -14,6 +14,7 @@
+@@ -16,6 +16,7 @@
  #include "base/logging.h"
  #include "base/posix/unix_domain_socket.h"
  #include "base/process/kill.h"
 +#include "base/process/launch.h"
  #include "base/process/memory.h"
+ #include "base/strings/strcat.h"
  #include "base/strings/string_number_conversions.h"
- #include "base/time/time.h"
-@@ -24,6 +25,7 @@
+@@ -27,6 +28,7 @@
  #include "content/common/zygote/zygote_handle_impl_linux.h"
  #include "content/public/common/zygote/zygote_handle.h"
  #include "sandbox/linux/services/credentials.h"
@@ -167,7 +167,7 @@ index b5ac7b3681af3..15069493dd5f3 100644
  #include "sandbox/linux/services/namespace_sandbox.h"
  #include "sandbox/linux/suid/client/setuid_sandbox_host.h"
  #include "sandbox/linux/suid/common/sandbox.h"
-@@ -74,6 +76,7 @@ ZygoteHostImpl::ZygoteHostImpl()
+@@ -89,6 +91,7 @@ ZygoteHostImpl::ZygoteHostImpl()
      : use_namespace_sandbox_(false),
        use_suid_sandbox_(false),
        use_suid_sandbox_for_adj_oom_score_(false),
@@ -175,7 +175,7 @@ index b5ac7b3681af3..15069493dd5f3 100644
        sandbox_binary_(),
        zygote_pids_lock_(),
        zygote_pids_() {}
-@@ -112,9 +115,12 @@ void ZygoteHostImpl::Init(const base::CommandLine& command_line) {
+@@ -127,9 +130,12 @@ void ZygoteHostImpl::Init(const base::CommandLine& command_line) {
      sandbox_binary_ = setuid_sandbox_host->GetSandboxBinaryPath().value();
    }
  
@@ -191,7 +191,7 @@ index b5ac7b3681af3..15069493dd5f3 100644
      use_namespace_sandbox_ = true;
    } else if (!command_line.HasSwitch(
                   sandbox::policy::switches::kDisableSetuidSandbox) &&
-@@ -187,17 +193,24 @@ ZygoteLaunchCompletionCallback ZygoteHostImpl::LaunchZygote(
+@@ -202,17 +208,24 @@ ZygoteLaunchCompletionCallback ZygoteHostImpl::LaunchZygote(
      sandbox_host->SetupLaunchEnvironment();
    }
  
@@ -221,7 +221,7 @@ index b5ac7b3681af3..15069493dd5f3 100644
      // Finding out the zygote's pid means waiting for it to start up. Put that
      // off until the zygote is needed so that it starts up in parallel with the
      // browser; ZygoteCommunication runs this before it first talks to the
-@@ -258,7 +271,11 @@ pid_t ZygoteHostImpl::FinishSandboxedZygoteLaunch(base::Process process,
+@@ -277,7 +290,11 @@ pid_t ZygoteHostImpl::FinishSandboxedZygoteLaunch(base::Process process,
  
    if (real_pid != process.Pid()) {
      // Reap the sandbox.
@@ -234,7 +234,7 @@ index b5ac7b3681af3..15069493dd5f3 100644
    }
  
    AddZygotePid(real_pid);
-@@ -307,6 +324,10 @@ void ZygoteHostImpl::AdjustRendererOOMScore(base::ProcessHandle pid,
+@@ -326,6 +343,10 @@ void ZygoteHostImpl::AdjustRendererOOMScore(base::ProcessHandle pid,
      selinux_valid = true;
    }
  
@@ -246,17 +246,17 @@ index b5ac7b3681af3..15069493dd5f3 100644
      if (!base::AdjustOOMScore(pid, score))
        PLOG(ERROR) << "Failed to adjust OOM score of renderer with pid " << pid;
 diff --git a/content/browser/zygote_host/zygote_host_impl_linux.h b/content/browser/zygote_host/zygote_host_impl_linux.h
-index 56faa9c7af384..927cfc692c3cd 100644
+index cdf6d910427c4..7da6e0edbce60 100644
 --- a/content/browser/zygote_host/zygote_host_impl_linux.h
 +++ b/content/browser/zygote_host/zygote_host_impl_linux.h
-@@ -79,6 +79,7 @@ class CONTENT_EXPORT ZygoteHostImpl : public ZygoteHost {
+@@ -80,6 +80,7 @@ class CONTENT_EXPORT ZygoteHostImpl : public ZygoteHost {
    bool use_namespace_sandbox_;
    bool use_suid_sandbox_;
    bool use_suid_sandbox_for_adj_oom_score_;
 +  bool use_flatpak_sandbox_;
    std::string sandbox_binary_;
  
-   // This lock protects the |zygote_pids_| set.
+   base::Lock zygote_pids_lock_;
 diff --git a/content/zygote/zygote_linux.cc b/content/zygote/zygote_linux.cc
 index da555a1907755..495559675b911 100644
 --- a/content/zygote/zygote_linux.cc
@@ -358,10 +358,10 @@ index 7565fb0641dc4..d99a94618b72d 100644
                  base::GlobalDescriptors::Descriptor(
                      static_cast<uint32_t>(kSandboxIPCChannel), GetSandboxFD()));
 diff --git a/sandbox/linux/BUILD.gn b/sandbox/linux/BUILD.gn
-index 1fe96111cefaa..9b381d90e4e43 100644
+index 7b4fd087fdaf2..e36fabac1e33e 100644
 --- a/sandbox/linux/BUILD.gn
 +++ b/sandbox/linux/BUILD.gn
-@@ -303,6 +303,10 @@ if (is_linux || is_chromeos) {
+@@ -308,6 +308,10 @@ if (is_linux || is_chromeos) {
  
  component("sandbox_services") {
    sources = [
@@ -372,7 +372,7 @@ index 1fe96111cefaa..9b381d90e4e43 100644
      "services/init_process_reaper.cc",
      "services/init_process_reaper.h",
      "services/proc_util.cc",
-@@ -321,8 +325,10 @@ component("sandbox_services") {
+@@ -326,8 +330,10 @@ component("sandbox_services") {
  
    defines = [ "SANDBOX_IMPLEMENTATION" ]
  
@@ -1207,10 +1207,10 @@ index 0000000000000..167bbc85945ad
 +
 +#endif  // SANDBOX_LINUX_SERVICES_FLATPAK_SANDBOX_H_
 diff --git a/sandbox/policy/BUILD.gn b/sandbox/policy/BUILD.gn
-index 6abd7aea6d8ad..d0e81c5cd0ad5 100644
+index 4af7b9f9d471f..a88b183ca9b6a 100644
 --- a/sandbox/policy/BUILD.gn
 +++ b/sandbox/policy/BUILD.gn
-@@ -116,6 +116,9 @@ component("policy") {
+@@ -132,6 +132,9 @@ component("policy") {
        "//sandbox/linux:suid_sandbox_client",
      ]
    }
@@ -1221,7 +1221,7 @@ index 6abd7aea6d8ad..d0e81c5cd0ad5 100644
      sources += [
        "linux/bpf_ime_policy_linux.cc",
 diff --git a/sandbox/policy/linux/sandbox_linux.cc b/sandbox/policy/linux/sandbox_linux.cc
-index 7e1dfcd1732a7..2e8f59fc8ae52 100644
+index 12f64e925a30c..d3d334f201c34 100644
 --- a/sandbox/policy/linux/sandbox_linux.cc
 +++ b/sandbox/policy/linux/sandbox_linux.cc
 @@ -36,6 +36,7 @@
@@ -1232,7 +1232,7 @@ index 7e1dfcd1732a7..2e8f59fc8ae52 100644
  #include "sandbox/linux/services/libc_interceptor.h"
  #include "sandbox/linux/services/namespace_sandbox.h"
  #include "sandbox/linux/services/proc_util.h"
-@@ -221,6 +222,9 @@ void SandboxLinux::PreinitializeSandbox() {
+@@ -205,6 +206,9 @@ void SandboxLinux::PreinitializeSandbox() {
    const int yama_status = Yama::GetStatus();
    yama_is_enforcing_ = (yama_status & Yama::STATUS_PRESENT) &&
                         (yama_status & Yama::STATUS_ENFORCING);
@@ -1242,7 +1242,7 @@ index 7e1dfcd1732a7..2e8f59fc8ae52 100644
    pre_initialized_ = true;
  }
  
-@@ -259,6 +263,10 @@ int SandboxLinux::GetStatus() {
+@@ -243,6 +247,10 @@ int SandboxLinux::GetStatus() {
          sandbox_status_flags_ |= kPIDNS;
        if (NamespaceSandbox::InNewNetNamespace())
          sandbox_status_flags_ |= kNetNS;
@@ -1254,7 +1254,7 @@ index 7e1dfcd1732a7..2e8f59fc8ae52 100644
  
      // We report whether the sandbox will be activated when renderers and
 diff --git a/sandbox/policy/linux/sandbox_linux.h b/sandbox/policy/linux/sandbox_linux.h
-index 76e20d21b71d3..3339b852fc948 100644
+index 33e40cd2f891d..bdb1ee6416381 100644
 --- a/sandbox/policy/linux/sandbox_linux.h
 +++ b/sandbox/policy/linux/sandbox_linux.h
 @@ -13,6 +13,7 @@

@@ -1,4 +1,4 @@
-From 427c333c8f0128a89129669b2d7e6be6b5cd614f Mon Sep 17 00:00:00 2001
+From 83537b2f9269b76a41eb4818349b363029ef3dc1 Mon Sep 17 00:00:00 2001
 From: "re:fi.64" <hello@refi64.dev>
 Date: Wed, 30 Apr 2025 10:03:07 -0500
 Subject: [PATCH] Only check the Node major version number
