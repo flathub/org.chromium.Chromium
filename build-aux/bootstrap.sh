@@ -1,8 +1,5 @@
 #!/bin/bash -ex
 
-# Needed to build GN itself.
-. /usr/lib/sdk/llvm22/enable.sh
-
 # GN will use these variables to configure its own build, but they introduce
 # compat issues w/ Clang and aren't used by Chromium itself anyway, so just
 # unset them here.
@@ -31,6 +28,13 @@ ln -sf /app/lib/sdk/esbuild/bin/esbuild \
 ln -sf /usr/bin/gperf third_party/gperf/cipd/bin/
 
 install -D third_party/rust-toolchain/lib/libclang.so -t third_party/llvm-libclang/lib/
+
+# GN wants to download the Chromium LLVM toolchain, so make sure it's in
+# position and then cut out the download steps.
+ln -srf third_party/llvm-build/Release+Asserts tools/gn/clang
+# XXX: this should be a patch instead
+sed -i '/\binstall(/d' tools/gn/build/gen.py
+sed -i '/\bsysroot = cipd_dir/d' tools/gn/build/pinned.py
 
 # (TODO: enable use_qt in the future?)
 # DO NOT REUSE THE BELOW API KEY; it is for Flathub only.
