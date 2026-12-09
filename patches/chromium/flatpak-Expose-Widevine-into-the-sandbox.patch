@@ -1,4 +1,4 @@
-From 10d101ab05a3647568a009c8e9261a8db2bb1178 Mon Sep 17 00:00:00 2001
+From 2ce6da58958b7d3f43a9a10837f7006b65e0187d Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <rymg19@gmail.com>
 Date: Tue, 17 Nov 2020 13:00:39 -0600
 Subject: [PATCH] flatpak: Expose Widevine into the sandbox
@@ -10,12 +10,12 @@ Subject: [PATCH] flatpak: Expose Widevine into the sandbox
  3 files changed, 131 insertions(+), 24 deletions(-)
 
 diff --git a/content/browser/zygote_host/zygote_host_impl_linux.cc b/content/browser/zygote_host/zygote_host_impl_linux.cc
-index 15069493dd5f3..202ceffa858b7 100644
+index 36032cf1fe9ee..1b5e5068a0099 100644
 --- a/content/browser/zygote_host/zygote_host_impl_linux.cc
 +++ b/content/browser/zygote_host/zygote_host_impl_linux.cc
-@@ -10,8 +10,11 @@
+@@ -12,8 +12,11 @@
  
- #include "base/compiler_specific.h"
+ #include "base/containers/span.h"
  #include "base/files/file_enumerator.h"
 +#include "base/files/file_util.h"
  #include "base/functional/bind.h"
@@ -25,7 +25,7 @@ index 15069493dd5f3..202ceffa858b7 100644
  #include "base/posix/unix_domain_socket.h"
  #include "base/process/kill.h"
  #include "base/process/launch.h"
-@@ -20,9 +23,12 @@
+@@ -23,9 +26,12 @@
  #include "base/time/time.h"
  #include "base/types/fixed_array.h"
  #include "build/build_config.h"
@@ -38,7 +38,7 @@ index 15069493dd5f3..202ceffa858b7 100644
  #include "content/public/common/zygote/zygote_handle.h"
  #include "sandbox/linux/services/credentials.h"
  #include "sandbox/linux/services/flatpak_sandbox.h"
-@@ -31,6 +37,7 @@
+@@ -34,6 +40,7 @@
  #include "sandbox/linux/suid/common/sandbox.h"
  #include "sandbox/policy/linux/sandbox_linux.h"
  #include "sandbox/policy/switches.h"
@@ -46,7 +46,7 @@ index 15069493dd5f3..202ceffa858b7 100644
  
  #if BUILDFLAG(IS_CHROMEOS)
  #include "content/common/zygote/zygote_communication_linux.h"
-@@ -197,8 +204,51 @@ ZygoteLaunchCompletionCallback ZygoteHostImpl::LaunchZygote(
+@@ -212,8 +219,51 @@ ZygoteLaunchCompletionCallback ZygoteHostImpl::LaunchZygote(
    if (is_sandboxed_zygote && use_namespace_sandbox_) {
      process = sandbox::NamespaceSandbox::LaunchProcess(*cmd_line, options);
    } else if (is_sandboxed_zygote && use_flatpak_sandbox_) {

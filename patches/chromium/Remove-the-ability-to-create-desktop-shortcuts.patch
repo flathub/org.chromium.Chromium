@@ -1,4 +1,4 @@
-From 512f2b290483e8b8f9b79540951b290183599747 Mon Sep 17 00:00:00 2001
+From d9c2f4b61aaa4785a65ee9900eb59d762624b3e7 Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <rymg19@gmail.com>
 Date: Wed, 11 Nov 2020 16:51:49 -0600
 Subject: [PATCH] Remove the ability to create desktop shortcuts
@@ -9,7 +9,7 @@ Subject: [PATCH] Remove the ability to create desktop shortcuts
  2 files changed, 2 insertions(+), 10 deletions(-)
 
 diff --git a/chrome/browser/ui/views/create_application_shortcut_view.cc b/chrome/browser/ui/views/create_application_shortcut_view.cc
-index 05ad12f7fde6f..2ae9439b86637 100644
+index a543d8fda2cd6..09279a52c5286 100644
 --- a/chrome/browser/ui/views/create_application_shortcut_view.cc
 +++ b/chrome/browser/ui/views/create_application_shortcut_view.cc
 @@ -127,10 +127,6 @@ void CreateChromeApplicationShortcutView::InitControls() {
@@ -43,7 +43,7 @@ index 05ad12f7fde6f..2ae9439b86637 100644
           (quick_launch_check_box_ && quick_launch_check_box_->GetChecked());
  }
  
-@@ -208,7 +202,6 @@ void CreateChromeApplicationShortcutView::OnDialogAccepted() {
+@@ -209,7 +203,6 @@ void CreateChromeApplicationShortcutView::OnDialogAccepted() {
    }
  
    web_app::ShortcutLocations creation_locations;

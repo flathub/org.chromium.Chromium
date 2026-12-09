@@ -1,4 +1,4 @@
-From 0e94727a35be7ef7e04de4eb6b7ccf4d97bf4efd Mon Sep 17 00:00:00 2001
+From 2d4907354c4ae9b6fa2acc266c221fad14466b67 Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <git@refi64.dev>
 Date: Thu, 16 May 2024 17:04:22 -0500
 Subject: [PATCH] media/ffmpeg: Skip formatting generated GN files
@@ -8,12 +8,12 @@ Subject: [PATCH] media/ffmpeg: Skip formatting generated GN files
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/media/ffmpeg/scripts/generate_gn.py b/media/ffmpeg/scripts/generate_gn.py
-index af7b5e9a82834..f3ac10d57c264 100755
+index 54e10b1bdead6..5a0bbacff4beb 100755
 --- a/media/ffmpeg/scripts/generate_gn.py
 +++ b/media/ffmpeg/scripts/generate_gn.py
-@@ -1095,7 +1095,7 @@ def main():
-         WriteGn(fd, sets, sorted(list(asm_dirs)),
-                 sorted(list(replaced_sources)))
+@@ -1159,7 +1159,7 @@ def main():
+             fd, sets, sorted(list(asm_dirs)), sorted(list(replaced_sources))
+         )
  
 -    subprocess.run(['gn', 'format', gn_file_name])
 +    # subprocess.run(['gn', 'format', gn_file_name])
