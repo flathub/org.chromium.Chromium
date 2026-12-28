@@ -1,4 +1,4 @@
-From eb107bd4a61e975c1b244834e42f5b095cec2809 Mon Sep 17 00:00:00 2001
+From 6ffc53e2db0c06fd054d4f6f5db8d4ecaffb1993 Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <git@refi64.dev>
 Date: Thu, 16 May 2024 17:02:06 -0500
 Subject: [PATCH] media/ffmpeg: Don't fail cross-compilation on unsupported
@@ -30,5 +30,5 @@ index ae9bfc5078440..3fd38864e3a9e 100755
      for os in ARCH_MAP.keys():  # noqa: F402
          if os != target_os and target_os != 'all':
 -- 
-2.54.0
+2.56.1
 

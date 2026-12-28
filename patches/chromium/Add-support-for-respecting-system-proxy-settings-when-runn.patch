@@ -1,4 +1,4 @@
-From 8e3cd814de6b21c5b72eaa9880bb2ce01c0d25b4 Mon Sep 17 00:00:00 2001
+From 87b90378bade82e61efab556aec35d5d5291bb52 Mon Sep 17 00:00:00 2001
 From: Andre Moreira Magalhaes <andre.magalhaes@endlessos.org>
 Date: Thu, 17 Dec 2020 19:05:10 -0300
 Subject: [PATCH] Add support for respecting system proxy settings when running
@@ -387,5 +387,5 @@ index 0000000000000..7ae45eeae1a43
 +
 +#endif  // NET_PROXY_RESOLUTION_PROXY_RESOLVER_LINUX_H_
 -- 
-2.54.0
+2.56.1
 

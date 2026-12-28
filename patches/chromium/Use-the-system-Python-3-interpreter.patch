@@ -1,4 +1,4 @@
-From 95b2edc0817bf0353cdf21f69ec2173bd8496da6 Mon Sep 17 00:00:00 2001
+From 90cdfa67b5d0b6aabde6688ec98fa777196df038 Mon Sep 17 00:00:00 2001
 From: "re:fi.64" <hello@refi64.dev>
 Date: Fri, 11 Sep 2026 10:57:51 -0500
 Subject: [PATCH] Use the system Python 3 interpreter
@@ -21,5 +21,5 @@ index 3f592ba2d538e..619a193e17d97 100644
  # These arguments override the default values for items in a declare_args
  # block. "gn args" in turn can override these.
 -- 
-2.54.0
+2.56.1
 
