@@ -1,4 +1,4 @@
-From 2692c7d49b09713684f539175e8895cf14597307 Mon Sep 17 00:00:00 2001
+From 9fd9537e28e9761294d74510109b4d8249e423ac Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <rymg19@gmail.com>
 Date: Tue, 25 Aug 2020 19:26:07 -0500
 Subject: [PATCH] flatpak: Adjust paths for the sandbox
@@ -82,5 +82,5 @@ index b2e5bf21e15c4..028f64202d636 100644
        cur = base::FilePath(
            FILE_PATH_LITERAL("/etc/opt/chrome/native-messaging-hosts"));
 -- 
-2.54.0
+2.56.1
 

@@ -1,4 +1,4 @@
-From 2ce6da58958b7d3f43a9a10837f7006b65e0187d Mon Sep 17 00:00:00 2001
+From ef140b08eb96604822c63f7598d613b3470633cf Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <rymg19@gmail.com>
 Date: Tue, 17 Nov 2020 13:00:39 -0600
 Subject: [PATCH] flatpak: Expose Widevine into the sandbox
@@ -101,7 +101,7 @@ index 36032cf1fe9ee..1b5e5068a0099 100644
      process = base::LaunchProcess(*cmd_line, options);
    }
 diff --git a/sandbox/linux/services/flatpak_sandbox.cc b/sandbox/linux/services/flatpak_sandbox.cc
-index c854f32b185a3..bcfd8df2e3cb5 100644
+index 563360f5774c1..bbd7af2426a9b 100644
 --- a/sandbox/linux/services/flatpak_sandbox.cc
 +++ b/sandbox/linux/services/flatpak_sandbox.cc
 @@ -4,6 +4,7 @@
@@ -323,5 +323,5 @@ index 167bbc85945ad..de8e7165b4573 100644
                         base::WaitableEvent* event,
                         dbus::Response* response,
 -- 
-2.54.0
+2.56.1
 

@@ -1,4 +1,4 @@
-From d9c2f4b61aaa4785a65ee9900eb59d762624b3e7 Mon Sep 17 00:00:00 2001
+From 18207e2ff91f94c5a9f7cc08c092852a22f815d6 Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <rymg19@gmail.com>
 Date: Wed, 11 Nov 2020 16:51:49 -0600
 Subject: [PATCH] Remove the ability to create desktop shortcuts
@@ -64,5 +64,5 @@ index 1283cb6358927..554a6d7c53baf 100644
    raw_ptr<views::Checkbox> quick_launch_check_box_ = nullptr;
  
 -- 
-2.54.0
+2.56.1
 

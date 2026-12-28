@@ -1,4 +1,4 @@
-From 3386b854e73406038c2b2736cb9784001fab3c9c Mon Sep 17 00:00:00 2001
+From 0e85e5b9a8acaaf735ec1fce82b4a4c65e336f0e Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <rymg19@gmail.com>
 Date: Tue, 19 Jan 2021 15:41:16 -0600
 Subject: [PATCH] Enable accelerated mjpeg decode on Linux
@@ -39,5 +39,5 @@ index 3a2ad4dfa570a..a4e69c5090040 100644
  #else
    return false;
 -- 
-2.54.0
+2.56.1
 

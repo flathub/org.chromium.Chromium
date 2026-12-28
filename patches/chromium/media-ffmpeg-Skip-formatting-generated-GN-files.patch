@@ -1,4 +1,4 @@
-From 2d4907354c4ae9b6fa2acc266c221fad14466b67 Mon Sep 17 00:00:00 2001
+From e5b2c94b309c33889ac87f97b0e57d95d4ca2bd2 Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <git@refi64.dev>
 Date: Thu, 16 May 2024 17:04:22 -0500
 Subject: [PATCH] media/ffmpeg: Skip formatting generated GN files
@@ -21,5 +21,5 @@ index 54e10b1bdead6..5a0bbacff4beb 100755
  
  if __name__ == '__main__':
 -- 
-2.54.0
+2.56.1
 

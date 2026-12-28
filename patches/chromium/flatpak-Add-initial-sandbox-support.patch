@@ -1,4 +1,4 @@
-From 7a4740b28d93972f455d212b801357ae08e4be59 Mon Sep 17 00:00:00 2001
+From c84097f93b0b2a87c0e77c54e6a0c0da859c4bb6 Mon Sep 17 00:00:00 2001
 From: Ryan Gonzalez <rymg19@gmail.com>
 Date: Tue, 17 Mar 2020 13:18:27 -0500
 Subject: [PATCH] flatpak: Add initial sandbox support
@@ -502,7 +502,7 @@ index 0000000000000..22799eb42f782
 +#endif
 diff --git a/sandbox/linux/services/flatpak_sandbox.cc b/sandbox/linux/services/flatpak_sandbox.cc
 new file mode 100644
-index 0000000000000..c854f32b185a3
+index 0000000000000..563360f5774c1
 --- /dev/null
 +++ b/sandbox/linux/services/flatpak_sandbox.cc
 @@ -0,0 +1,576 @@
@@ -969,7 +969,7 @@ index 0000000000000..c854f32b185a3
 +  writer.CloseContainer(&env_writer);
 +
 +  int spawn_flags = kFlatpakSpawn_Sandbox | kFlatpakSpawn_ExposePids |
-+                    kFlatpakSpawn_NotifyStart;
++                    kFlatpakSpawn_NotifyStart | kFlatpakSpawn_NoNetwork;
 +  int sandbox_flags = 0;
 +
 +#ifndef NDEBUG
@@ -1317,5 +1317,5 @@ index 60484255e653b..797f3b9ad6cd8 100644
  }
  
 -- 
-2.54.0
+2.56.1
 
